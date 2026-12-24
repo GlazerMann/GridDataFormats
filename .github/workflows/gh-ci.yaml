@@ -29,7 +29,11 @@ jobs:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
         include:
           - os: windows-latest
+            python-version: "3.11"
+          - os: windows-latest
             python-version: "3.14"
+          - os: macos-latest
+            python-version: "3.11"
           - os: macos-latest
             python-version: "3.14"
 
@@ -74,3 +78,14 @@ jobs:
         fail_ci_if_error: True
         verbose: True
         token: ${{ secrets.CODECOV_TOKEN }}
+
+  unit-test-matrix:
+    name: Unit test matrix
+    if: ${{ always() && github.repository == 'MDAnalysis/GridDataFormats' }}
+    needs: unittests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every unit-test job to pass
+        env:
+          RESULT: ${{ needs.unittests.result }}
+        run: test "$RESULT" = success
